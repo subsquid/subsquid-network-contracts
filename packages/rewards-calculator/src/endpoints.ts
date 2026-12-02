@@ -72,6 +72,7 @@ async function computeRewards(fromBlock: number, toBlock: number) {
       worker: totalWorkerReward,
       staker: totalStakerReward,
     },
+    rule: _epochStats.ruleSummary(),
     workers: workerStats,
   };
 }

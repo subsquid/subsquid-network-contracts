@@ -18,7 +18,7 @@ import { epochStats } from './reward';
 import { decimalSum } from './utils';
 import type { Workers } from './workers';
 
-const TOTAL_BATCHES: number = 4;
+const TOTAL_BATCHES = config.totalBatches;
 
 async function firstRegistrationBlock(registrations: Registrations) {
   return Math.min(
