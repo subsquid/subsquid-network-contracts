@@ -50,6 +50,8 @@ export const config = {
   rewardEpochLength: Number(env('REWARD_EPOCH_LENGTH_BLOCKS', 7000)),
   epochConfirmationBlocks: Number(env('EPOCH_CONFIRMATION_BLOCKS', 150)),
   maxEpochsPerCommit: Number(env('MAX_EPOCHS_PER_COMMIT', 1)),
+  // A commit pays one batch of workers for the last totalBatches epochs.
+  totalBatches: 4,
   skipSignatureValidation:
     env<string>('SKIP_SIGNATURE_VALIDATION', 'false') === 'true',
   fixedBudget: {

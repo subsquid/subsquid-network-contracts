@@ -336,4 +336,25 @@ describe('fixed budget: Workers.calculateRewards', () => {
 
     expect(workers.rewardRule).to.equal('soft_cap');
   });
+
+  it('gives clients the rule of the window', async () => {
+    const workers = await windowOf(1500, M(500));
+    const windowBlocks = config.rewardEpochLength * config.totalBatches;
+
+    expect(workers.ruleSummary()).to.deep.equal({
+      name: 'fixed_budget',
+      budgetFactor: workers.budgetFactor.toFixed(),
+      operatorTargetApr: '0.2',
+      delegatorTargetApr: '0.05',
+      budgetPerYear: RULE.budgetPerYear.toFixed(0),
+      firstToBlock: RULE.fromBlock + windowBlocks,
+    });
+  });
+
+  it('gives clients only the rule name before the activation block', () => {
+    const workers = new Workers({} as ClickhouseClient);
+    workers.selectRule(RULE.fromBlock - 1, RULE);
+
+    expect(workers.ruleSummary()).to.deep.equal({ name: 'soft_cap' });
+  });
 });

@@ -43,6 +43,19 @@ Decimal.set({ precision: 28 });
 
 const YEAR = 365 * 24 * 60 * 60;
 
+export type RuleSummary =
+  | { name: 'soft_cap' }
+  | {
+      name: 'fixed_budget';
+      budgetFactor: string;
+      operatorTargetApr: string;
+      delegatorTargetApr: string;
+      /** Wei. */
+      budgetPerYear: string;
+      /** The rule pays each commitment with toBlock at or above this L1 block. */
+      firstToBlock: number;
+    };
+
 export class Workers {
   private workers: Record<string, Worker> = {};
   private bond = new Decimal(0);
@@ -101,6 +114,26 @@ export class Workers {
 
   public get rewardRule() {
     return this.fixedBudget ? 'fixed_budget' : 'soft_cap';
+  }
+
+  /** The rule of this window, for clients that show the expected APR. */
+  public ruleSummary(): RuleSummary {
+    const rule = this.fixedBudget;
+
+    if (!rule) {
+      return { name: 'soft_cap' };
+    }
+
+    const windowBlocks = config.rewardEpochLength * config.totalBatches;
+
+    return {
+      name: 'fixed_budget',
+      budgetFactor: this.budgetFactor.toFixed(),
+      operatorTargetApr: rule.operatorApr.toFixed(),
+      delegatorTargetApr: rule.delegatorApr.toFixed(),
+      budgetPerYear: rule.budgetPerYear.toFixed(0),
+      firstToBlock: rule.fromBlock + windowBlocks,
+    };
   }
 
   public async getNextDistributionStartBlockNumber() {
